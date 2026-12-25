@@ -1,39 +1,39 @@
 # VibiShowdown
 
-Estrutura oficial do projeto:
+A turn-based multiplayer battle game for the browser, written in TypeScript. Each player leads a team of monsters and tries to predict the opponent's next move.
 
-- `src/engine.ts`: regras do combate (motor).
-- `src/shared.ts`: tipos compartilhados entre cliente e servidor.
-- `src/client.ts`: camada de conexao usando o pacote oficial `vibinet`.
-- `src/data/*`: catalogo de defaults do jogo (pokemons, moves, passivas) + checks de integridade.
-- `vibishowdown/index.ts`: frontend (fonte principal da UI).
-- `vibishowdown/index.html`: pagina do app.
-- `vibishowdown/icons/`: assets da UI.
-- `vibishowdown/dist/index.js`: bundle gerado para browser.
+[Technical notes in Portuguese](README.pt-BR.md)
 
-Fonte de verdade da UI:
+## How it is built
 
-- editar `vibishowdown/index.ts`.
-- `vibishowdown/dist/index.js` e gerado a partir do source.
+- **Deterministic engine:** both clients calculate the battle on their own and must reach the same result. Battle state uses only integers, to avoid differences between machines.
+- **Multiplayer:** players' actions are synchronized with the `vibinet` library.
+- **Automated checks:** the engine, stats, lobby and game data each have their own test script.
 
-Comandos:
+| Path | What it does |
+| --- | --- |
+| `src/engine.ts` | Battle rules |
+| `src/int_math.ts` | Integer math helpers |
+| `src/data/` | Monsters, moves and passives |
+| `src/client.ts` | Network connection |
+| `vibishowdown/index.ts` | Interface |
 
-- `npm run setup`: instala dependencias + checks + build na ordem certa.
-- `npm run setup:run`: executa `setup` e sobe host local.
-- `npm run dev`: serve estatico do app em `http://localhost:8080` (sem depender de `npx serve`).
-- `npm run check`: type-check.
-- `npm run check:integrity`: valida integridade dos defaults em `src/data/*`.
-- `npm run build:web`: atualiza bundle web.
+## Run locally
 
-Networking:
+```bash
+npm install
+npm run dev
+```
 
-- endpoint travado em `wss://net.studiovibi.com`.
-- modo atual: cliente-deterministico. Cada jogador envia `join/ready/intent/forced_switch/surrender` e todos recomputam o estado localmente com `src/engine.ts`.
-- stack de rede: apenas `vibinet@0.1.1` oficial (sem protocolo custom em `src/vibinet/*`).
-- identificacao de jogador por `player_id` estavel derivado do nome (mesmo nome => mesmo id).
-- `room` e `name` ficam cacheados em `localStorage` e servem como default no prompt.
-- a cada carregamento da pagina o app pergunta novamente `room` e `name` (com os defaults salvos).
-- documento de ordem atual (rede + turnos): `docs/ordem_atual_sistema.txt`.
-- status da feat jokenpo atual (score + Armoth/Kairus/Farien + passivas de troca): `docs/ordem_atual_sistema.txt`.
-- padrao numerico deterministico (anti-float no engine): `docs/padrao_determinismo_numerico.txt`.
-- self-host removido deste repositorio (sem backend de jogo local).
+Then open http://localhost:8080.
+
+## Tests
+
+```bash
+npm run check:engine
+npm run check:stats
+npm run check:lobby
+npm run check:integrity
+```
+
+With contributions from [Leon-nis](https://github.com/Leon-nis).
